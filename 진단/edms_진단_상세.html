@@ -821,8 +821,8 @@
                 <td><span class="badge badge-red">중단</span></td>
                 <td style="font-size:11px;">-</td>
               </tr>
-              <!-- Row 10: 중단 — 응답(평가자) 탈퇴 (체크박스 비활성화) -->
-              <tr class="withdrawn-row">
+              <!-- Row 10: 응답(평가자) 탈퇴 (체크박스 비활성화) — 진단 완료 전 탈퇴: 중단 / 진단 완료 후 탈퇴: 완료 유지(진단 완료 후 화면에서 완료 배지로 교체) -->
+              <tr class="withdrawn-row" id="rowWithdrawnResp">
                 <td><input type="checkbox" class="after-row-chk" disabled style="cursor:not-allowed;opacity:0.4;accent-color:var(--primary);"></td>
                 <td>10</td>
                 <td>정*은</td><td>d***@hunet.co.kr</td><td>2023055</td><td>동아쏘시오홀딩스</td><td>법무팀</td><td>대리</td><td>010-****-5555</td><td><span class="badge badge-green">상사</span></td>
@@ -1283,6 +1283,12 @@
         if (btnAdd)     btnAdd.style.display      = 'none';
         if (btnAddResp) btnAddResp.style.display  = 'none';
         if (btnDateChg) btnDateChg.style.display  = 'none';
+        // 진단 완료 후 탈퇴한 응답자 행: 진단진행상태를 완료로 유지 (이름만 탈퇴한 임직원 표기)
+        const wdRow = document.getElementById('rowWithdrawnResp');
+        if (wdRow) {
+          const stBadge = wdRow.querySelector('.badge-red');
+          if (stBadge) { stBadge.className = 'badge badge-green'; stBadge.textContent = '완료'; }
+        }
         // 상단 기본정보 종료일 → 텍스트로 교체
         const endEl = document.getElementById('diagEndDate');
         if (endEl) {
@@ -1321,7 +1327,15 @@
   // - 진행 전: 대상자·응답자가 없고 엑셀다운로드/삭제/일괄 등록/대상자 관리/응답자 관리 모두 불가
   // - 진행 후: 응답이 실시간으로 쌓이며 진단진행율·대상자 관리·응답자 관리는 불가
   // - 본인 진단만 가능 → 대상자 = 응답자, 응답상태는 응답완료/응답중단 두 가지 (여러 번 응답해도 인원수 기준 유지)
-  //   응답중단 = 응답을 진행한 뒤 탈퇴한 임직원 (탈퇴한 임직원으로 표기)
+  //   응답중단 = 진단 완료 전에 탈퇴한 임직원 (탈퇴한 임직원으로 표기)
+  //   진단 완료 후 탈퇴한 임직원 = 응답완료 유지 (이름만 탈퇴한 임직원으로 표기, 상태 값 'dw')
+  let _ontimeCompleted = false;
+  const ONTIME_DONE_WITHDRAWN = [
+    ['', '', '', '', '', '', '', 'dw', '2026.09.29 11:20'],
+  ];
+  const ontimeRows = () => _ontimeCompleted ? ONTIME_ROWS.concat(ONTIME_DONE_WITHDRAWN) : ONTIME_ROWS;
+  const isOntimeWithdrawn = r => r[7] === 'out' || r[7] === 'dw';
+  const isOntimeDone = r => r[7] !== 'out';
   const ONTIME_ROWS = [
     ['김*준','m***@hunet.co.kr','2024001','동아쏘시오홀딩스','경영전략팀','팀장','010-****-5678','done','2026.09.28 10:12'],
     ['이*진','s***@hunet.co.kr','2022015','동아ST','인재개발팀','차장','010-****-6789','out','2026.09.30 14:05'],
@@ -1341,15 +1355,16 @@
     const $ = id => document.getElementById(id);
     const isBefore = state === 'before';
 
-    // 기본 정보: 진단진행율 제거, 대상자 = 응답자 (응답중단 = 응답 진행 후 탈퇴한 임직원)
+    // 기본 정보: 진단진행율 제거, 대상자 = 응답자 (응답중단 = 진단 완료 전에 탈퇴한 임직원, 완료 후 탈퇴는 응답완료 유지)
+    _ontimeCompleted = !!isCompleted;
     $('diagName').textContent      = '자주하는 실수 체크리스트 (상시)';
     $('diagStartDate').textContent = '2025.12.01 00:00';
     $('diagEndDate').textContent   = '2026.12.31 23:59';
     const sumHeads = document.querySelectorAll('.summary-stat-table thead th');
     const sumCells = document.querySelectorAll('.summary-stat-table tbody td');
     [sumHeads[2], sumCells[2]].forEach(el => { if (el) el.style.display = 'none'; });
-    const total = isBefore ? 0 : ONTIME_ROWS.length;
-    const done  = isBefore ? 0 : ONTIME_ROWS.filter(r => r[7] === 'done').length;
+    const total = isBefore ? 0 : ontimeRows().length;
+    const done  = isBefore ? 0 : ontimeRows().filter(isOntimeDone).length;
     $('sumTarget').textContent  = total;
     $('sumResp').textContent    = total;
     $('sumDone').textContent    = done;
@@ -1427,13 +1442,13 @@
     const company = $('after-filter-company').value;
     const type    = $('after-filter-search-type').value;   // name | empno | loginId
     const kw      = $('after-filter-keyword').value.trim().toLowerCase();
-    const badge = s => s === 'done'
+    const badge = s => s !== 'out'
       ? '<span class="badge badge-green">응답완료</span>'
       : '<span class="badge badge-red">응답중단</span>';
-    const filtered = ONTIME_ROWS
+    const filtered = ontimeRows()
       .filter(r => {
-        if (status && (status === '응답완료') !== (r[7] === 'done')) return false;
-        if (r[7] === 'out') return !company && !kw;               // 탈퇴한 임직원은 회사·검색어 조건에 매칭되지 않음
+        if (status && (status === '응답완료') !== isOntimeDone(r)) return false;
+        if (isOntimeWithdrawn(r)) return !company && !kw;         // 탈퇴한 임직원은 회사·검색어 조건에 매칭되지 않음
         if (!_diagScopeCompanyNames().includes(r[3])) return false;   // 로그인 계정 소속 범위 밖 회사는 미노출
         if (company && !/전체|선택/.test(company) && r[3] !== company) return false;
         if (kw) {
@@ -1444,7 +1459,7 @@
       })
       .sort((a, b) => b[8].localeCompare(a[8]));           // 최종 응답일시 최신순
     const rows = filtered.map((r, i) => ({ r, no: filtered.length - i }));   // No는 내림차순
-    $('ontimeTbody').innerHTML = rows.length ? rows.map(({ r, no }) => r[7] === 'out' ? `
+    $('ontimeTbody').innerHTML = rows.length ? rows.map(({ r, no }) => isOntimeWithdrawn(r) ? `
         <tr class="withdrawn-row">
           <td>${no}</td><td><span class="withdrawn-text">탈퇴한 임직원</span></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
           <td>${badge(r[7])}</td><td style="font-size:11px;">${r[8]}</td>
@@ -1473,7 +1488,7 @@
     if (state === 'before') {
       s = { target: 12, resp: 70, done: 0,  stopped: 0 };
     } else if (isCompleted) {
-      s = { target: 10, resp: 13, done: 11, stopped: 2 };
+      s = { target: 10, resp: 13, done: 12, stopped: 1 };   // 완료 후 탈퇴 1건은 응답완료 유지
     } else if (isExpired) {
       s = { target: 10, resp: 13, done: 9,  stopped: 2 };
     } else {
