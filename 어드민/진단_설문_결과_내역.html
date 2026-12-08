@@ -120,7 +120,7 @@ function draw(){size=+$('#fSize').value;const n=list.length;$('#cnt').innerHTML=
 const KN={pre:'사전진단',post:'사후진단'};
 function open_(title,body,foot){$('#mTitle').textContent=title;$('#mBody').innerHTML=body;$('#mFoot').style.display=foot?'flex':'none';$('#dim').classList.add('on')}
 function closeM(){$('#dim').classList.remove('on')}
-function sumBox(r,kind,s){return '<div class="sum"><div><b>연수원</b>'+r.inst+' ('+r.instCode+')</div><div><b>진단 구분</b>'+KN[kind]+'</div><div><b>진단 기간</b>'+PER(ROWS.indexOf(r),kind).join(' ~ ')+'</div><div><b>진행 상태</b>'+stBadge(ROWS.indexOf(r),kind)+'</div><div><b>응답 인원</b>'+s.done+'명</div>'}
+function sumBox(r,kind,s){return '<div class="sum"><div><b>연수원</b>'+r.inst+' ('+r.instCode+')</div><div><b>진단 구분</b>'+KN[kind]+'</div><div><b>진단 기간</b>'+PER(ROWS.indexOf(r),kind).join(' ~ ')+'</div><div><b>진행 상태</b>'+stBadge(ROWS.indexOf(r),kind)+'</div><div><b>응답 인원</b>'+s.done+'명</div></div>'}
 function openP(gi,kind){const r=ROWS[gi],s=stat(r,kind);
   open_(KN[kind]+' 개인별 결과',sumBox(r,kind,s)+'<div class="scroll"><table><thead><tr><th>No.</th><th>아이디</th><th>이름</th><th>기업</th><th>부서</th><th>제출일시</th><th>결과 리포트</th></tr></thead><tbody>'+s.list.map((m,i)=>'<tr><td class="c">'+(s.list.length-i)+'</td><td class="c">'+maskId(m.id)+'</td><td class="c">'+maskName(m.name)+'</td><td class="c">'+r.corp+'</td><td class="c">'+DEPTS[r.members.indexOf(m)%DEPTS.length]+'</td><td class="c">'+m[kind].at+'</td><td class="c"><button class="lk" onclick="openR('+gi+',\''+kind+'\','+r.members.indexOf(m)+')">리포트 보기</button></td></tr>').join('')+'</tbody></table></div><div class="note">※ 개인별 결과 리포트는 기존 EDMS 진단 결과 리포트와 동일합니다.</div>')}
 function openR(gi,kind,mi){const r=ROWS[gi],m=r.members[mi];
