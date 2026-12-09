@@ -61,9 +61,9 @@ thead th{background:#f1f4f8;font-weight:600;border-top:1px solid var(--line)}
 <div class="page">
   <div class="ph"><h1>진단/설문 결과 내역</h1><div class="bc">홈 › 부가서비스 › <b>진단/설문 결과 내역</b></div></div>
   <div class="card">
-    <div class="tabs"><button class="tab on" id="t0" onclick="setTab(0)">설문 결과</button><button class="tab" id="t1" onclick="setTab(1)">진단 결과</button></div>
-    <div id="svyPane" class="state">설문 결과 탭은 [ADMIN] 설문 결과 내역 문서의 화면을 따릅니다.</div>
-    <div id="diagPane" style="display:none">
+    <div class="tabs"><button class="tab on" id="t1" onclick="setTab(1)">진단 결과</button><button class="tab" id="t0" onclick="setTab(0)">설문 결과</button></div>
+    <div id="svyPane" class="state" style="display:none">설문 결과 탭은 [ADMIN] 설문 결과 내역 문서의 화면을 따릅니다.</div>
+    <div id="diagPane">
       <div class="filter">
         <div class="f"><label>연수원 검색</label>
           <select id="fInstK"><option value="inst">연수원명</option><option value="instCode">연수원코드</option></select>
@@ -107,7 +107,7 @@ for(let i=0;i<90;i++){const k=i%6;ROWS[k].members.push({name:SUR[i%10]+GIV[Math.
   pre:{at:'2026.10.'+p2(1+i%28)+' '+p2(8+i%10)+':'+p2((i*7)%60),score:(3+((i*37+53)%190)/100).toFixed(2)},
   post:i%3===2?null:{at:'2026.11.'+p2(1+i%24)+' '+p2(9+i%9)+':'+p2((i*11)%60),score:(3+((i*37+106)%190)/100).toFixed(2)}})}
 const stat=(r,kind)=>{const t=r.members.filter(m=>m.status==='재직');const w=ST(ROWS.indexOf(r),kind)[0]==='대기';return {total:t.length,done:w?0:t.filter(m=>m[kind]).length,list:w?[]:t.filter(m=>m[kind]).sort((x,y)=>y[kind].at.localeCompare(x[kind].at))}};
-let tab=0,list=[],size=50,busy=false;
+let tab=1,list=[],size=50,busy=false;
 function setTab(t){tab=t;$('#t0').classList.toggle('on',t===0);$('#t1').classList.toggle('on',t===1);$('#svyPane').style.display=t===0?'block':'none';$('#diagPane').style.display=t===1?'block':'none';if(t===1){reset();run()}}
 function reset(){$('#fInstK').value='inst';$('#fInst').value=''}
 function run(){if(busy)return;busy=true;$('#bSearch').disabled=true;$('#tbody').innerHTML='';$('#msg').style.display='block';$('#msg').innerHTML='<div class="spin"></div>불러오는 중입니다.';
@@ -157,4 +157,5 @@ $('#bSearch').onclick=run;$('#bReset').onclick=()=>{reset();run()};$('#fSize').o
 document.querySelectorAll('.filter input[type=text]').forEach(e=>e.addEventListener('keydown',ev=>{if(ev.key==='Enter')run()}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 $('#dim').addEventListener('click',e=>{if(e.target.id==='dim')closeM()});
+reset();run();
 </script></body></html>
