@@ -3464,7 +3464,11 @@ function switchStep4Tab(idx) {
 }
 
 
+let savedQsetId = null; // 마지막 임시저장 시점의 진단지 (null = 이번 세션에서 저장 안 함, 불러온 저장 상태 기준)
 function openBulkUploadModal() {
+  // 추천과정 업로드 양식은 저장된 진단지 기준 — 첫 임시저장 전 / 진단지 변경 후 임시저장 전에는 열지 않음
+  if (!hasDraftSaved) { showToast('일괄등록은 임시저장을 먼저 진행해야 사용할 수 있습니다.'); return; }
+  if (savedQsetId !== null && savedQsetId !== selectedDiagnosticId) { showToast('진단지를 변경한 경우 임시저장 후 일괄등록을 이용할 수 있습니다.'); return; }
   openModal('bulkUploadModal');
 }
 
@@ -4104,6 +4108,7 @@ function saveDraft() {
     return;
   }
   hasDraftSaved = true;
+  savedQsetId = selectedDiagnosticId;
   courseSavedTotal = Object.keys(courseSettings).reduce((s, k) => s + (courseData[k] || []).length, 0);
   updateCourseDownloadBtn();
   const msg = document.getElementById('draftSavedMsg');
