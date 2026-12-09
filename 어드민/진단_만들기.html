@@ -1182,7 +1182,7 @@ body {
           <div class="wiz-card-body padded">
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
               <button class="btn btn-gray btn-sm" id="courseDownloadBtn" style="display:none;" onclick="downloadRecommendedCourses()">📤 추천과정 다운로드</button>
-              <button class="btn btn-gray btn-sm" onclick="openBulkUploadModal()">📥 일괄 업로드</button>
+              <button class="btn btn-gray btn-sm" onclick="openBulkUploadModal()">📥 일괄등록</button>
             </div>
             <div class="tree-container" id="courseTreeContainer"></div>
           </div>
@@ -1383,13 +1383,13 @@ body {
 <div class="modal-overlay" id="targetBulkModal">
   <div class="modal-box w-lg" style="max-height:88vh;overflow:hidden;">
     <div class="modal-header">
-      <h3>대상자 일괄 등록</h3>
+      <h3>대상자 일괄등록</h3>
       <button class="modal-close" onclick="closeModal('targetBulkModal')">×</button>
     </div>
     <div class="modal-body" style="overflow-y:auto;gap:18px;">
       <!-- 안내 박스 -->
       <div style="background:#f0f4ff;border:1px solid #c5d8f7;border-radius:8px;padding:14px 18px;font-size:12.5px;line-height:1.9;color:#2a3a6a;">
-        <div style="font-size:13px;font-weight:700;color:#0a1e4a;margin-bottom:6px;">일괄 등록 안내</div>
+        <div style="font-size:13px;font-weight:700;color:#0a1e4a;margin-bottom:6px;">일괄등록 안내</div>
         엑셀 파일(.xlsx)로 대상자·응답자를 한 번에 등록할 수 있습니다. <strong>최대 10MB</strong><br>
         <strong>시트1</strong>: 대상자 아이디 · 응답자 아이디 · 응답범위(드롭다운) · 응답범위코드(자동)<br>
         <strong>시트2</strong>: 응답범위 코드표 (수정 금지)<br>
@@ -1514,14 +1514,14 @@ body {
 <div class="modal-overlay" id="bulkUploadModal">
   <div class="modal-box w-lg" style="max-height:88vh;overflow:hidden;">
     <div class="modal-header">
-      <h3>추천과정 일괄 업로드</h3>
+      <h3>추천과정 일괄등록</h3>
       <button class="modal-close" onclick="closeModal('bulkUploadModal')">×</button>
     </div>
     <div class="modal-body" style="overflow-y:auto;gap:18px;">
 
       <!-- 안내 박스 -->
       <div style="background:#f0f4ff;border:1px solid #c5d8f7;border-radius:8px;padding:14px 18px;font-size:12.5px;line-height:1.9;color:#2a3a6a;">
-        <div style="font-size:13px;font-weight:700;color:#0a1e4a;margin-bottom:6px;">일괄 업로드 안내</div>
+        <div style="font-size:13px;font-weight:700;color:#0a1e4a;margin-bottom:6px;">일괄등록 안내</div>
         엑셀 파일(.xlsx)로 역량별 추천과정을 한 번에 등록할 수 있습니다. <strong>최대 10MB</strong><br>
         시트 구성: <strong>역량코드 · 역량명 · 과정명 · 과정아이디</strong> (A~D열)<br>
         시트2 코드표를 참고하여 역량코드를 입력하고, 동일 역량에 과정이 여러 개면 행을 추가하세요.<br>
@@ -2525,7 +2525,7 @@ function applyStepVisibility() {
   const s2 = (id) => document.getElementById(id);
   if (s2('step2Title')) s2('step2Title').textContent = isPrePost ? '사전진단을 선택해주세요.' : '진단지를 선택해주세요.';
   if (s2('step2Desc')) s2('step2Desc').innerHTML = isPrePost
-    ? '사후진단의 기준이 될 진행중 또는 마감된 일반진단을 선택해주세요.<br>진단지, 응답자 유형, 역량 점수 기준, 대상자·응답자가 자동으로 적용됩니다.'
+    ? '사후진단의 기준이 될 진단을 선택해주세요.<br>시작 전 진단과 사후진단은 선택할 수 없으며, 선택한 진단의 설정과 대상자·응답자가 자동으로 적용됩니다.'
     : '진단에 사용할 진단지를 선택해주세요.<br>진단지가 없다면 진단지를 먼저 생성해야 합니다.';
   if (s2('wiz-step2-title')) s2('wiz-step2-title').textContent = isPrePost ? '사전진단 선택' : '진단지 선택';
   if (s2('wiz-step2-desc')) s2('wiz-step2-desc').textContent = isPrePost ? '사후진단의 기준 진단 선택' : '어떤 역량을 진단할지 선택';
@@ -3424,7 +3424,7 @@ function generateStep4Tabs() {
         <div style="font-size:12px;color:#666;"><strong id="target-count-${idx}">${scopedTargets.length}</strong>명 등록됨</div>
         <div class="spacer"></div>
         <button class="btn btn-gray btn-sm" onclick="deleteSelectedTargets(${idx})">삭제</button>
-        <button class="btn btn-gray btn-sm" onclick="openTargetBulkModal(${idx})">일괄 등록</button>
+        <button class="btn btn-gray btn-sm" onclick="openTargetBulkModal(${idx})">일괄등록</button>
         <button class="btn btn-primary btn-sm" onclick="openAddTargetModal(${idx})">대상자 등록</button>
       </div>
       <div style="overflow-x:auto;flex:1;">
