@@ -1181,7 +1181,7 @@ body {
           </div>
           <div class="wiz-card-body padded">
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
-              <button class="btn btn-gray btn-sm" id="courseDownloadBtn" style="display:none;" onclick="downloadRecommendedCourses()">📤 추천과정 다운로드</button>
+              <button class="btn btn-gray btn-sm" id="courseDownloadBtn" disabled onclick="downloadRecommendedCourses()">📤 추천과정 다운로드</button>
               <button class="btn btn-gray btn-sm" onclick="openBulkUploadModal()">📥 일괄등록</button>
             </div>
             <div class="tree-container" id="courseTreeContainer"></div>
@@ -3181,12 +3181,14 @@ function generateCourseTree() {
   updateCourseDownloadBtn();
 }
 
-// 추천과정 다운로드는 현재 진단지에 설정된 과정이 1개 이상일 때만 노출
+// 추천과정 다운로드는 현재 진단지에 설정된 과정이 1개 이상일 때만 활성 (없으면 비활성)
 function updateCourseDownloadBtn() {
   const btn = document.getElementById('courseDownloadBtn');
   if (!btn) return;
   const total = Object.keys(courseSettings).reduce((s, k) => s + (courseData[k] || []).length, 0);
-  btn.style.display = total > 0 ? '' : 'none';
+  btn.disabled = total === 0;
+  btn.style.opacity = total > 0 ? '' : '.45';
+  btn.style.cursor = total > 0 ? '' : 'not-allowed';
 }
 
 function toggleTreeNode(headerEl) {
