@@ -75,6 +75,7 @@ html,body{height:100%}
 .btn:hover{background:var(--pri2)}
 /* 종합평가 */
 .ov{display:flex;gap:28px;align-items:center;flex-wrap:wrap}.ov-chart{flex:1 1 300px;min-width:260px}.ov-side{flex:1 1 260px;border-left:1px solid var(--line2);padding-left:28px}
+.hl-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0 0}.hl-card{border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;background:var(--bg)}.hl-k{font-size:12px;font-weight:700;color:var(--sub);margin-bottom:6px}.hl-n{font-size:15px;font-weight:700;color:var(--tx)}.hl-v{font-size:22px;font-weight:800;margin:4px 0}.hl-s{font-size:12.5px;color:var(--sub)}
 .ov2-label{font-size:12px;font-weight:700;color:var(--sub);margin-bottom:6px}
 .headline-score{display:flex;align-items:center;gap:10px}.headline-score .num{font-size:34px;font-weight:800;color:var(--tx);line-height:1}.headline-score .denom{font-size:15px;font-weight:600;color:var(--text-400);margin-left:2px}
 .headline-desc{font-size:13.5px;color:var(--text-700);line-height:1.7;margin-top:10px}
@@ -126,6 +127,7 @@ tr.gap td{color:var(--sub);font-size:12px}
 .dvb i{position:absolute;top:0;height:100%;border-radius:6px}
 /* 추천 과정 · 드로어 */
 .top-list{display:flex;flex-direction:column;gap:14px}
+.top-course-list{display:flex;flex-direction:column;gap:10px}
 .top-card{border:1px solid var(--line);border-radius:12px;padding:16px 18px 18px;background:var(--card)}
 .top-title-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .top-badge{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:10px;background:var(--pri2);color:var(--pri)}
@@ -185,6 +187,9 @@ details p{margin:6px 0;font-size:13px}
 .zn .td-h{display:flex;align-items:flex-start;gap:8px}.zn .td-h>span:first-child{flex:none}.zn .td-h .d{color:var(--sub);font-size:12.5px;line-height:1.5;padding-top:1px}.zn .td .v{margin-top:8px}
 @media(max-width:900px){.zn-2{grid-template-columns:1fr;gap:20px}}
 @media(max-width:700px){.td-grid{grid-template-columns:1fr}.zn{padding:18px}}
+.qn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#6b7280;color:#fff;font-size:12px;font-weight:700;margin-right:8px;flex:none;vertical-align:middle}
+.qb{display:inline-flex;flex-direction:column;gap:2px;vertical-align:middle}
+.qcat{font-size:12px;color:var(--sub);font-weight:400}
 </style></head><body>
 <header class="gnb">
   <a href="#" class="gnb-logo"><div class="gnb-logo-box"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>LABS</a>
@@ -224,7 +229,7 @@ details p{margin:6px 0;font-size:13px}
     </div>
   </aside>
   <div class="main-wrap"><main class="main">
-<div class="preview-bar"><label>화면 구성 미리보기</label><div class="types" id="types"></div><div class="grp"><label>역량군 수</label><div class="types" id="gcnt"></div></div><div class="grp"><label>추천 과정</label><div class="types" id="recset"></div></div></div>
+<div class="preview-bar"><label>화면 구성 미리보기</label><div class="types" id="types"></div><div class="grp"><label>역량군 수</label><div class="types" id="gcnt"></div></div><div class="grp"><label>추천 과정</label><div class="types" id="recset"></div></div><div class="grp"><label>세부역량</label><div class="types" id="subset"></div></div></div>
 <div class="page-header">
   <div>
     <div class="page-title">진단 결과 보기</div>
@@ -315,7 +320,8 @@ function buildU(){UC=G.map(g=>g.n);const m=src=>Object.fromEntries(Object.keys(s
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const f1=v=>v.toFixed(1);
 const rg=(v,w)=>Math.round((v-w)*100);   /* 약점 기준 대비 격차 (부동소수 오차 방지를 위해 소수 둘째 자리로 비교) */
-const dif=(a,b)=>Math.round((+a.toFixed(2)-+b.toFixed(2))*100)/100;   /* 화면에 표시되는(소수 둘째 자리) 값끼리의 차이 */
+const dif=(a,b)=>Math.round((+a.toFixed(2)-+b.toFixed(2))*100)/100;   /* 종합 점수: 화면에 표시되는(소수 둘째 자리) 값끼리의 차이 */
+const dif1=(a,b)=>Math.round((+a.toFixed(1)-+b.toFixed(1))*10)/10;   /* 역량별 점수 등: 소수 첫째 자리 표시값끼리의 차이 */
 const sd=d=>{const r=Math.round(d*10)/10;return r==0?'0.0점':(r>0?'▲ ':'▼ ')+Math.abs(r).toFixed(1)+'점'};
 const sdv=d=>MK(sd(d),sdOld(d));
 const nm=c=>`「${c}」`;
@@ -378,7 +384,7 @@ function self1(){
  +posCard();
 }
 function self2(){
- const rows=UC.map((c,i)=>({c,i,d:Math.round((UPOST.me[i]-UPOST.all[i])*10)/10})).sort((a,b)=>b.d-a.d);
+ const rows=UC.map((c,i)=>({c,i,d:dif1(UPOST.me[i],UPOST.all[i])})).sort((a,b)=>b.d-a.d);
  /* 전체평균보다 가장 앞선 역량 · 가장 뒤처진 역량을 제목으로 (해당하는 것만 노출) */
  const ahead=rows[0].d>0?rows[0]:null,behind=rows[rows.length-1].d<0?rows[rows.length-1]:null;
  const part=(l,r)=>`${l} ${nm(r.c)}`;
@@ -441,7 +447,7 @@ function pjChange(){
  return card('판정 변화 (사전 → 사후)',`<div class="jsums">${sum}</div><div class="jrows">${list}</div><div class="note">약점 · 보통 · 강점은 역량군별 기준점수로 판정한 결과입니다.</div>`);
 }
 function ppA(){
- const d=UC.map((c,i)=>({c,i,d:UPOST.me[i]-UPRE.me[i],pre:UPRE.me[i],post:UPOST.me[i]})).sort((a,b)=>b.d-a.d);
+ const d=UC.map((c,i)=>({c,i,d:dif1(UPOST.me[i],UPRE.me[i]),pre:UPRE.me[i],post:UPOST.me[i]})).sort((a,b)=>b.d-a.d);
  /* 변화가 있는 내용만: 가장 크게 오른·내린 역량(점수) + 판정이 좋아진·나빠진 역량 */
  const lv={'약점':0,'보통':1,'강점':2},sg=r=>Math.round(r.d*10)/10;
  const top=sg(d[0])>0?d[0]:null,bot=sg(d[d.length-1])<0?d[d.length-1]:null;
@@ -474,7 +480,7 @@ function ppMerged(d){
  return `<div class="pp-merge">${rows}</div>`;
 }
 function mppA(){
- const rows=UC.map((c,i)=>({c,i,m:Math.round((UPOST.me[i]-UPRE.me[i])*100)/100,a:ujudge(UPRE.me[i],i),b:ujudge(UPOST.me[i],i),pa:ujudge(oth(UPRE,i),i),pb:ujudge(oth(UPOST,i),i),ka:kindAt(UPRE,i),kb:kindAt(UPOST,i)}));
+ const rows=UC.map((c,i)=>({c,i,m:Math.round((UPOST.me[i]-UPRE.me[i])*10)/10,a:ujudge(UPRE.me[i],i),b:ujudge(UPOST.me[i],i),pa:ujudge(oth(UPRE,i),i),pb:ujudge(oth(UPOST,i),i),ka:kindAt(UPRE,i),kb:kindAt(UPOST,i)}));
  const LV={'약점':0,'보통':1,'강점':2};   /* 판정 수준 비교용 */
  const grow=(x,y)=>LV[y]>LV[x]?' <span class="tag g">개선 ▲</span>':LV[y]<LV[x]?' <span class="tag r">하락 ▼</span>':'';   /* 판정 등급이 올라가면 개선, 내려가면 하락 */
  const by=(fn)=>LN(rows.filter(fn),r=>nm(r.c));   /* 최대 2개까지, 3개 이상이면 「외 N개」 (진단지 등록 순서) */
@@ -505,7 +511,7 @@ const CAR={
 const carOf=c=>CAR[c]||CAR[Object.keys(CAR)[Math.max(0,COMP.indexOf(c))%5]];   /* 샘플: 과정이 없는 세부역량은 임의 과정으로 대체 */
 /* 추천 과정: 선정된 역량(=역량군) 안에서 점수가 가장 낮은 세부역량에 매핑된 과정 */
 const lowLeaf=gi=>G[gi].ix.reduce((a,b)=>POST.me[b]<POST.me[a]?b:a);
-let TOP=[],topIdx=[];
+let TOP=[];
 function topItems(t){
  const mk=(r,kind,k)=>({r,kind,badge:`${k+1}순위`,leaf:lowLeaf(r.i)});
  if(t.multi){const info=priInfo(),list=info.filter(r=>r.p).concat(info.filter(r=>!r.p));return list.slice(0,2).map((r,k)=>mk(r,r.p?'m':'f',k))}
@@ -513,23 +519,22 @@ function topItems(t){
  return srt(rows.filter(r=>r.j=='약점')).concat(srt(rows.filter(r=>r.j!='약점'))).slice(0,2).map((r,k)=>mk(r,r.j=='약점'?'w':'f',k));
 }
 function topReason(it,n){
- const r=it.r,g=uOf(r.i),v=`<b>${f1(r.v)}점</b>`,a=UPOST.all[r.i],gap=Math.round((a-r.v)*10)/10,gp=Math.abs(gap).toFixed(1);
+ const r=it.r,g=uOf(r.i),v=`<b>${f1(r.v)}점</b>`,a=UPOST.all[r.i],gap=-dif1(r.v,a),gp=Math.abs(gap).toFixed(1);
  let s;
  if(it.kind=='m')s=`${r.c} 점수는 나 ${v}, 주변판정 <b>${f1(r.o)}점</b>으로 ${r.lab}에 해당해, 우선 학습 영역으로 추천하였습니다.`;
  else if(it.kind=='w')s=`${r.c} 점수가 ${v}으로 약점 기준(${f1(g.w)}점) 미만${gap>0?`이고 전체평균(${f1(a)}점)보다 <b>${gp}점</b> 낮아`:'이어서'}, 우선 학습 영역으로 추천하였습니다.`;
  else s=`${r.c} 점수가 ${v}으로 ${gap>0?`전체평균(${f1(a)}점)보다 <b>${gp}점</b> 낮아, 우선 학습`:'양호한 수준이지만, 역량 강화를 위한'} 영역으로 추천하였습니다.`;
  return s+`<br>아래에 해당 영역과 연계된 과정 ${n}개를 선정하였습니다.`;
 }
-function topCourseHTML(k){
- const it=TOP[k],lf=COMP[it.leaf],c=carOf(lf)[topIdx[k]],g=uOf(it.r.i);
+function topCourseHTML(k,i){
+ const it=TOP[k],lf=COMP[it.leaf],c=carOf(lf)[i],g=uOf(it.r.i);
  return `<div class="top-course"><div class="top-thumb"></div><div class="top-info"><div class="top-tag">${IC.folder}<span>${g.n}</span>${IC.chev}<span>${lf}</span></div><div class="top-ctitle">${c[0]}</div><div class="top-desc">${c[1]}</div><div class="top-meta"><span>${IC.type}${c[2]}</span><span>${IC.user}직무공통</span><span>${IC.clock}${c[3]}</span><span>${IC.tag}${c[4]}</span></div></div></div>`;
 }
-function topNav(k,d){const n=carOf(COMP[TOP[k].leaf]).length;topIdx[k]=(topIdx[k]+d+n)%n;document.getElementById('topC'+k).innerHTML=topCourseHTML(k);document.getElementById('topN'+k).textContent=(topIdx[k]+1)+' / '+n}
 function topSec(items){
- TOP=items;topIdx=items.map(()=>0);
+ TOP=items;
  const list=items.map((it,k)=>{const cs=carOf(COMP[it.leaf])||[];if(!cs.length)return '';
-  return `<div class="top-card"><div class="top-title-row"><span class="top-rank" style="font-size:12px;font-weight:700;color:var(--pri);margin-right:8px">${it.badge}</span><span class="top-factor">${it.r.c}</span></div><div class="top-reason">${topReason(it,cs.length)}</div><div class="top-course-wrap"><button class="top-arrow left" onclick="topNav(${k},-1)" aria-label="이전 과정">${IC.l}</button><div id="topC${k}">${topCourseHTML(k)}</div><button class="top-arrow right" onclick="topNav(${k},1)" aria-label="다음 과정">${IC.r}</button><span class="top-counter" id="topN${k}">1 / ${cs.length}</span></div></div>`}).join('');
- return card('과정 추천',`<div class="top-list">${list||'<div class="note">해당 과정이 없습니다.</div>'}</div>`,'<button class="rc-head-more" onclick="openDr()">추천과정 전체보기 ›</button>');
+  return `<div class="top-card"><div class="top-title-row"><span class="top-rank" style="font-size:12px;font-weight:700;color:var(--pri);margin-right:8px">${it.badge}</span><span class="top-factor">${it.r.c}</span></div><div class="top-reason">${topReason(it,cs.length)}</div><div class="top-course-list">${cs.map((_,i)=>topCourseHTML(k,i)).join('')}</div></div>`}).join('');
+ return card('과정 추천',`<div class="top-list">${list||'<div class="note">해당 과정이 없습니다.</div>'}</div>`,'<button class="rc-head-more" onclick="openDr()">추천 과정 보기 ›</button>');
 }
 function act(t){
  /* 우선 학습 역량(본인·다면·사전사후 공통 구조): 제목에는 1~2개 역량명과 보완/강화 안내만 노출(서브타이틀 없음),
@@ -558,15 +563,25 @@ function evDetail(t){
  /* 구조: 역량군 > 세부역량. 사전사후는 세부역량마다 사전·사후 2행, 평가자별 [점수(GAP) | 변화] */
  const k0=keys(t),ks=t.multi?['me','oth','mgr','peer','mem','all']:k0,pp=t.pp,ph=pp?['사전','사후']:['사후'],per=ph.length;
  const r1=d=>Math.round(d*10)/10;
- const gT=d=>(r1(d)>0?'+':'')+r1(d).toFixed(1),gC=d=>r1(d)>0?'hi':r1(d)<0?'lo':'dt-mute';
+ const gT=d=>(r1(d)>0?'+':r1(d)<0?'−':'')+Math.abs(r1(d)).toFixed(1),gC=d=>r1(d)>0?'hi':r1(d)<0?'lo':'dt-mute';
  const chg=d=>r1(d)==0?'<span class="dt-mute">—</span>':`<span class="${r1(d)>0?'hi':'lo'}">${r1(d)>0?'▲ ':'▼ '}${Math.abs(r1(d)).toFixed(1)}점</span>`;
  /* 점수 칸: 점수 + (본인 외) 본인과의 GAP — 사전 행 GAP은 색 없이 */
- const rv=(src,k,i)=>k=='oth'?avg([src.mgr[i],src.peer[i],src.mem[i]]):src[k][i];const sc=(src,k,i,pre)=>{const v=rv(src,k,i),g=k=='me'?null:src.me[i]-v;return `<td class="dt-sc"><div class="dt-v">${f1(v)}</div>${g===null?'':`<div class="dt-gap2 ${pre?'dt-mute':gC(g)}">${gT(g)}</div>`}</td>`};
+ const rv=(src,k,i)=>k=='oth'?avg([src.mgr[i],src.peer[i],src.mem[i]]):src[k][i];const sc=(src,k,i,pre)=>{const v=rv(src,k,i),g=k=='me'?null:dif1(src.me[i],v);return `<td class="dt-sc"><div class="dt-v">${f1(v)}</div>${g===null?'':`<div class="dt-gap2 ${pre?'dt-mute':gC(g)}">${gT(g)}</div>`}</td>`};
  const R=pp?' rowspan="2"':'';
- const head=`<tr><th class="ta-l"${R} style="width:140px">역량군</th><th class="ta-l"${R}>세부역량</th>${pp?'<th rowspan="2" style="width:56px">구분</th>':''}${ks.map(k=>`<th${pp?' colspan="2"':''} class="dt-gh">${EV[k][0]}</th>`).join('')}</tr>`
-  +(pp?`<tr class="dt-h2">${ks.map(k=>`<th>${k=='me'?'점수':'점수 (GAP)'}</th><th>변화</th>`).join('')}</tr>`:'');
+ const head=`<tr><th class="ta-l"${R} style="width:140px">역량군</th>${noSub?'':`<th class="ta-l"${R}>세부역량</th>`}${pp?'<th rowspan="2" style="width:56px">구분</th>':''}${ks.map(k=>`<th${pp?' colspan="2"':''} class="dt-gh">${EV[k][0]}</th>`).join('')}</tr>`
+ +(pp?`<tr class="dt-h2">${ks.map(k=>`<th>${k=='me'?'점수':'점수 (GAP)'}</th><th>변화</th>`).join('')}</tr>`:'');
  let body='';
- G.forEach(g=>{
+ if(noSub)G.forEach(g=>{   /* 세부역량이 없는 진단: 역량군 1행(역량군 평균 점수), 세부역량 열 없음 */
+  const gv=(s,k)=>avg(g.ix.map(i=>rv(s,k,i)));
+  ph.forEach((p,pi)=>{
+   const src=p=='사전'?PRE:POST,pre=p=='사전';let cells='';
+   if(pi==0)cells+=`<td class="grp-cell"${R}><div class="grp-name">${g.n}</div></td>`;
+   if(pp)cells+=`<td class="dt-ph">${p}</td>`;
+   cells+=ks.map(k=>{const v=gv(src,k),gp=k=='me'?null:dif1(gv(src,'me'),v);return `<td class="dt-sc"><div class="dt-v">${f1(v)}</div>${gp===null?'':`<div class="dt-gap2 ${pre?'dt-mute':gC(gp)}">${gT(gp)}</div>`}</td>`+(pp&&pi==0?`<td class="dt-chg2" rowspan="2">${chg(dif1(gv(POST,k),gv(PRE,k)))}</td>`:'')}).join('');
+   body+=`<tr class="${pi==per-1?'dt-last':''}">${cells}</tr>`;
+  });
+ });
+ else G.forEach(g=>{
   g.ix.forEach((i,ii)=>{
    const j=judge(POST.me[i],i),last=ii==g.ix.length-1;
    ph.forEach((p,pi)=>{
@@ -574,17 +589,20 @@ function evDetail(t){
     if(ii==0&&pi==0)cells+=`<td class="grp-cell" rowspan="${g.ix.length*per}"><div class="grp-name">${g.n}</div></td>`;
     if(pi==0)cells+=`<td class="ta-l dt-name"${R}>${COMP[i]}</td>`;
     if(pp)cells+=`<td class="dt-ph">${p}</td>`;
-    cells+=ks.map(k=>sc(src,k,i,pre)+(pp&&pi==0?`<td class="dt-chg2" rowspan="2">${chg(rv(POST,k,i)-rv(PRE,k,i))}</td>`:'')).join('');
+    cells+=ks.map(k=>sc(src,k,i,pre)+(pp&&pi==0?`<td class="dt-chg2" rowspan="2">${chg(dif1(rv(POST,k,i),rv(PRE,k,i)))}</td>`:'')).join('');
     body+=`<tr class="${last&&pi==per-1?'dt-last':''}">${cells}</tr>`;
    });
   });
  });
- return card('세부역량별 상세 점수',`<div style="overflow-x:auto"><table class="dt">${head}${body}</table></div><div class="note">점수 아래 GAP = 본인 점수 − 해당 점수${pp?' · 변화 = 사후 − 사전':''}</div>`);
+ return card(noSub?'상세 점수 (역량군별)':'세부역량별 상세 점수',`<div style="overflow-x:auto"><table class="dt">${head}${body}</table></div><div class="note">점수 아래 GAP = 본인 점수 − 해당 점수${pp?' · 변화 = 사후 − 사전':''}</div>`);
 }
 function evOpen(t){
  const qs=['리더로서 계속 유지했으면 하는 행동을 적어 주세요.','개선이 필요하다고 생각하는 행동을 적어 주세요.'];
- const ans=si=>`<p><span class="tag">나</span>${si?'팀원 의견을 먼저 듣고 결정하려 노력했습니다.':'우선순위를 명확히 정해 공유하겠습니다.'}</p>`+(t.multi?[1,2,3].map(n=>`<p><span class="tag y">응답자${n}</span>${si?'의견을 끝까지 들어 줍니다.':'목표 전달을 더 명확히 해 주세요.'}</p>`).join(''):'');
- const block=(l,si)=>qs.map(q=>`<details><summary>${l?`[${l}] `:''}${q}</summary>${ans(si)}</details>`).join('');
+ /* 응답자 번호는 진단 단위 고정(응답 완료 순). 샘플: 두 번째 문항은 응답자2가 미작성 → 번호 건너뜀. 본인은 맨 위 */
+ const ans=(si,qi)=>`<p><span class="tag">본인</span>${si?'팀원 의견을 먼저 듣고 결정하려 노력했습니다.':'우선순위를 명확히 정해 공유하겠습니다.'}</p>`+(t.multi?[1,2,3].filter(n=>!(qi==1&&n==2)).map(n=>`<p><span class="tag y">응답자${n}</span>${si?'의견을 끝까지 들어 줍니다.':'목표 전달을 더 명확히 해 주세요.'}</p>`).join(''):'');
+ /* 문항 번호는 화면에 노출되는 문항 순서대로 1, 2, 3… 이어서 부여(사전·사후 포함), 문항 위에 역량군 > 세부역량 카테고리 표기 */
+ let qn=0;const cat=qi=>{const g=G[qi%G.length];return `${g.n} > ${COMP[g.ix[0]]}`};
+ const block=(l,si)=>qs.map((q,qi)=>{qn++;return `<details><summary><span class="qn">${qn}</span><span class="qb"><span class="qcat">${cat(qi)}</span><span class="qt">${l?`[${l}] `:''}${q}</span></span>${t.multi?` <span class="note">응답 ${qi==1?3:4}건</span>`:''}</summary>${ans(si,qi)}</details>`}).join('');
  return card('문항별 응답',(t.pp?block('사전',0)+block('사후',1):block('',1)));
 }
 /* 진단 프레임워크: 결과 해석의 전제이므로 화면 맨 앞(제목 영역)에 접이식으로 제공 */
@@ -596,7 +614,7 @@ function frameworkHTML(){
 }
 const EVID=[['종합지수',evIndex,1],['상세 점수',evDetail]];   /* 주관식 응답은 근거 데이터에서 분리 — 다면진단의 별도 구역(우선 학습 역량 아래) */   /* 3번째 값 1 = 다면진단에서만 노출 (평가자 유형별 값이라 위 종합평가·위치 그래프와 겹치지 않음) */
 const evList=t=>EVID.filter(e=>!e[2]||t.multi);
-function evidence(t){const L=evList(t);if(sub>=L.length)sub=0;return `<div class="cd-tabs" style="padding:0;margin-bottom:14px;flex-wrap:wrap">${L.map(([n],i)=>`<div class="cd-tab${i==sub?' active':''}" style="white-space:nowrap" onclick="sub=${i};drawEv()">${n}</div>`).join('')}</div>`+L[sub][1](t)}
+function evidence(t){const L=evList(t);if(sub>=L.length)sub=0;return (L.length>1?`<div class="cd-tabs" style="padding:0;margin-bottom:14px;flex-wrap:wrap">${L.map(([n],i)=>`<div class="cd-tab${i==sub?' active':''}" style="white-space:nowrap" onclick="sub=${i};drawEv()">${n}</div>`).join('')}</div>`:'')+L[sub][1](t)}
 function drawEv(){document.getElementById('ev').innerHTML=evidence(TYPES[tp])}
 
 /* ===== 추천 과정 드로어 ===== */
@@ -610,6 +628,7 @@ function renderDr(){
 }
 
 /* ===== 유형별 탭 (질문 중심) ===== */
+let noSub=0;   /* 세부역량 미사용 진단 여부 — 1이면 상세 점수 표에서 세부역량 열 없이 역량군 1행으로 표시 */
 let recOn=1;   /* 진단 생성 시 추천 과정 설정 여부 — 미설정이면 「우선 학습 역량」 구역 미노출 */
 const FLOW={
  self:[['나의 약점과 강점',self1],['전체평균과의 비교',self2],['우선 학습 역량',act],['근거 데이터',evidence]],
@@ -626,7 +645,7 @@ function zoneLayout(){
  const flow=FLOW[tp].filter(f=>f[1]!==evidence&&(recOn||f[0]!='우선 학습 역량')).map(([n,fn],i)=>['zf'+i,n,DESC[n]||'',fn(t)]);
  if(t.multi)flow.splice(t.pp?1:0,0,['zt','약점 · 맹점 확인','약점·맹점·강점·숨은 강점에 해당하는 역량','<div class="td-grid">'+termDefs().replace('<div class="td-t">약점 · 맹점 확인</div>','')+'</div>']);
  /* 주관식 응답: 다면진단만, 우선 학습 역량 바로 아래(해당 구역이 없으면 근거 데이터 앞) 별도 구역 */
- {const at=flow.findIndex(z=>z[1]=='우선 학습 역량');flow.splice(at<0?flow.length:at+1,0,['zo','주관식 응답',t.multi?'서술형 문항별 응답':'내가 작성한 서술형 응답',evOpen(t)])}   /* 본인진단: 본인 답변(나)만 / 다면진단: 본인 + 타 응답자 */
+ {const at=flow.findIndex(z=>z[1]=='우선 학습 역량');flow.splice(at<0?flow.length:at+1,0,['zo','주관식 응답',t.multi?'서술형 문항별 응답':'내가 작성한 서술형 응답',evOpen(t)])}   /* 본인진단: 본인 답변만 / 다면진단: 본인 + 타 응답자 */
  const Z=[['z1','종합평가',topDesc,top]];
  const fw=frameworkHTML();
  if(fw)Z.push(['z1b','역량 설명','진단에 사용한 역량군의 의미',fw]);
@@ -637,10 +656,11 @@ function zoneLayout(){
 function draw(){
  document.getElementById('types').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button class="${k==tp?'on':''}" onclick="tp='${k}';tb=0;ev='me';sub=0;draw()">${v.n}</button>`).join('');
  document.getElementById('gcnt').innerHTML=[1,3,6,10].map(n=>`<button class="${n==gn?'on':''}" onclick="setGroupCount(${n});sub=0;draw()">${n}개</button>`).join('');
+ document.getElementById('subset').innerHTML=[[0,'있음'],[1,'없음']].map(([v,l])=>`<button class="${v==noSub?'on':''}" onclick="noSub=${v};draw()">${l}</button>`).join('');
  document.getElementById('recset').innerHTML=[[1,'설정'],[0,'미설정']].map(([v,l])=>`<button class="${v==recOn?'on':''}" onclick="recOn=${v};draw()">${l}</button>`).join('');
  const t=TYPES[tp],secs=FLOW[tp].filter(f=>f[1]!==evidence&&(recOn||f[0]!='우선 학습 역량'));
  const mi=(l,v)=>`<div class="meta-item"><div class="meta-label">${l}</div><div class="meta-val">${v}</div></div>`;
- document.getElementById('meta').innerHTML=mi('진단명','2026 하반기 리더십 역량진단')+'<div class="meta-divider"></div>'+mi('진단대상자','홍길동')+'<div class="meta-divider"></div>'+mi('진단기간',t.pp?'사전 2026.03 / 사후 2026.09':'2026.09.01 ~ 2026.09.30');
+ document.getElementById('meta').innerHTML=mi('진단명','2026 하반기 리더십 역량진단')+'<div class="meta-divider"></div>'+mi('진단대상자','홍길동')+'<div class="meta-divider"></div>'+mi('진단기간',t.pp?'2026.03.01 ~ 2026.09.30':'2026.09.01 ~ 2026.09.30');
  document.getElementById('secTop').innerHTML=`<div class="sec"><h2>종합평가</h2><div class="section-card"><div class="section-body">${overview(t)}</div></div></div>`;
  document.getElementById('secFw').innerHTML=frameworkHTML();
  document.getElementById('panel').innerHTML=secs.map(([n,fn,lb])=>`<div class="sec"><h2>${n}${lb?`<span class="tag">${lb}</span>`:''}</h2>${fn(t)}</div>`).join('');
@@ -672,7 +692,7 @@ function multiBars(t){
  const items=[['me','본인','var(--pri)',avg(UPOST.me),avg(UPRE.me)],['ot','주변판정','var(--c-peer)',avg(UC.map((c,i)=>oth(UPOST,i))),avg(UC.map((c,i)=>oth(UPRE,i)))],['org','전체평균','var(--c-all)',avg(UPOST.all),avg(UPRE.all)]];
  const org=items[2][3];
  const cols=t.pp?'84px 1fr 48px 48px 62px':'84px 1fr 52px 62px';
- const gapT=d=>{const r=Math.round(d*100)/100;return `<span class="${r>0?'hi':r<0?'lo':''}">${r>0?'+':''}${r.toFixed(2)}</span>`};
+ const gapT=d=>{const r=Math.round(d*100)/100;return r==0?'<span>차이 없음</span>':`<span class="${r>0?'hi':'lo'}">${r>0?'▲ ':'▼ '}${Math.abs(r).toFixed(2)}점</span>`};
  const chg=d=>{const r=Math.round(d*100)/100;return r==0?'—':`<span class="${r>0?'hi':'lo'}">${r>0?'▲ ':'▼ '}${Math.abs(r).toFixed(2)}점</span>`};
  const head=`<div class="mb-row" style="grid-template-columns:${cols}"><span class="note">구분</span><div style="position:relative;height:18px"><span class="note" style="position:absolute;left:${sc(org)};transform:translateX(-50%);white-space:nowrap">전체평균 ${org.toFixed(2)}</span></div>${t.pp?'<span class="note mb-n">사전</span><span class="note mb-n">사후</span><span class="note mb-n">변화</span>':'<span class="note mb-n">점수</span><span class="note mb-n">GAP</span>'}</div>`;
  const rows=items.slice(0,2).map(([k,l,c,post,pre])=>`<div class="mb-row" style="grid-template-columns:${cols}"><span class="mb-lab"><i style="background:${c}"></i>${l}</span><div class="mb-trk${t.pp?' pp':''}">${t.pp?`<div class="mb-bar pre" style="width:${sc(pre)};background:${c}"></div>`:''}<div class="mb-bar" style="width:${sc(post)};background:${c}"></div><b class="mb-ref" style="left:${sc(org)}"></b></div>${t.pp?`<span class="mb-n" style="color:var(--sub)">${pre.toFixed(2)}</span><span class="mb-n"><b>${post.toFixed(2)}</b></span><span class="mb-n">${chg(dif(post,pre))}</span>`:`<span class="mb-n"><b>${post.toFixed(2)}</b></span><span class="mb-n">${k=='me'?'<span class="note">—</span>':gapT(dif(items[0][3],post))}</span>`}</div>`).join('');
@@ -682,7 +702,7 @@ function multiBars(t){
 /* 자가진단 · 방사형 부적합 구간(역량 1~2개 / 9개 이상): 종합 점수 슬라이더 */
 function gaugeHTML(t){
  const me=avg(UPOST.me),org=avg(UPOST.all),pre=t.pp?avg(UPRE.me):null,p=v=>((v/5)*100).toFixed(1)+'%';
- return `<div class="gg"><div class="gg-track"><i class="gg-fill" style="width:${p(me)}"></i>${pre!==null?`<i class="gg-dot pre" style="left:${p(pre)}" title="사전 ${pre.toFixed(2)}"></i>`:''}${t.pp?'':`<i class="gg-org" style="left:${p(org)}" title="전체평균 ${org.toFixed(2)}"></i>`}<i class="gg-dot" style="left:${p(me)}" title="본인 ${me.toFixed(2)}"></i></div><div class="gg-ax">${[0,1,2,3,4,5].map(v=>`<span style="left:${p(v)}">${v}</span>`).join('')}</div></div><div class="legend" style="justify-content:center"><em style="background:var(--pri)"></em>본인 ${me.toFixed(2)}${pre!==null?`<em style="background:var(--c-mem)"></em>사전 ${pre.toFixed(2)}`:''}${t.pp?'':`<em style="background:#9ca3af"></em>전체평균 ${org.toFixed(2)}`}</div>`;
+ return `<div class="gg"><div class="gg-track"><i class="gg-fill" style="width:${p(me)}"></i>${pre!==null?`<i class="gg-dot pre" style="left:${p(pre)}"</i>`:''}${t.pp?'':`<i class="gg-org" style="left:${p(org)}"></i>`}<i class="gg-dot" style="left:${p(me)}"></i></div><div class="gg-ax">${[0,1,2,3,4,5].map(v=>`<span style="left:${p(v)}">${v}</span>`).join('')}</div></div><div class="legend" style="justify-content:center"><em style="background:var(--pri)"></em>본인 ${me.toFixed(2)}${pre!==null?`<em style="background:var(--c-mem)"></em>사전 ${pre.toFixed(2)}`:''}${t.pp?'':`<em style="background:#9ca3af"></em>전체평균 ${org.toFixed(2)}`}</div>`;
 }
 /* 다면진단 사전사후 종합평가: 본인 · 주변판정 각각 사전/사후 막대 + 사전 대비 변화 + 종합결과 요약 */
 function multiPPCmp(me,ot,L){
@@ -783,10 +803,20 @@ function overview(t){
  if(t.multi)return multiOverview(t);
  const many=!t.multi&&(G.length<3||G.length>8);   /* 방사형은 역량군 3~8개일 때만, 그 밖에는 종합 점수 슬라이더로 대체 */
  /* 다면진단과 같은 구성: 그래프 → 종합 점수 → 종합결과 요약 */
- return `<div class="ov"><div class="ov-chart">${many?gaugeHTML(t):radarSVG(t)}</div><div class="ov-side">${selfScoreHTML(t,me)}</div></div><div class="cp-sum"><h4>종합결과 요약</h4><ul>${L.map(s=>`<li>${s}</li>`).join('')}</ul></div>`;
+ /* 가장 높은 역량 / 우선 보완 역량 카드: 역량 2개 이상 + 점수가 모두 같지 않을 때만 */
+ const selfCards=()=>{
+  const rs=rowsOf();if(rs.length<2||rs.every(r=>dif(r.v,rs[0].v)==0))return '';
+  const hiR=rs.slice().sort((a,b)=>dif(b.v,a.v)||dif(dif(b.v,UPOST.all[b.i]),dif(a.v,UPOST.all[a.i]))||a.i-b.i)[0];
+  const loR=topItems(t)[0].r;
+  const card1=(lab,r,cls)=>{const a=UPOST.all[r.i],d=dif1(r.v,a);return `<div class="hl-card"><div class="hl-k">${lab}</div><div class="hl-n">${r.c} ${jtag(r.j)}</div><div class="hl-v ${cls}">${f1(r.v)}점</div><div class="hl-s">${d==0?`전체평균(${f1(a)}점)과 같음`:`전체평균(${f1(a)}점) 대비 <b class="${d>0?'hi':'lo'}">${d>0?'▲ ':'▼ '}${Math.abs(d).toFixed(1)}점 ${d>0?'높음':'낮음'}</b>`}</div></div>`};
+  return `<div class="hl-row">${card1('가장 높은 역량',hiR,'hi')}${card1('우선 보완 역량',loR,'lo')}</div>`;
+ };
+ return `<div class="ov"><div class="ov-chart">${many?gaugeHTML(t):radarSVG(t)}</div><div class="ov-side">${selfScoreHTML(t,me)}</div></div>${selfCards()}<div class="cp-sum"><h4>종합결과 요약</h4><ul>${L.map(s=>`<li>${s}</li>`).join('')}</ul></div>`;
 }
 /* 마우스오버 툴팁 (data-tip) */
 const tipEl=document.createElement('div');tipEl.className='tipbox';document.body.appendChild(tipEl);
+/* 모바일: 탭하면 노출, 다른 영역을 탭하면 닫힘 */
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el){tipEl.style.display='none';return}tipEl.textContent=el.getAttribute('data-tip');tipEl.style.display='block';tipEl.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tipEl.offsetWidth-8))+'px';tipEl.style.top=(e.clientY+16)+'px'});
 document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el){tipEl.style.display='none';return}tipEl.textContent=el.getAttribute('data-tip');tipEl.style.display='block';tipEl.style.left=Math.min(e.clientX+14,innerWidth-tipEl.offsetWidth-8)+'px';tipEl.style.top=(e.clientY+16)+'px'});
 draw();
 </script></body></html>
