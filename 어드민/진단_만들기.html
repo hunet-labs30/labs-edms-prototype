@@ -3182,13 +3182,16 @@ function generateCourseTree() {
 }
 
 // 추천과정 다운로드는 현재 진단지에 설정된 과정이 1개 이상일 때만 활성 (없으면 비활성)
+let courseSavedTotal = null; // 마지막 임시저장 시점의 추천 과정 수 (null = 이번 세션에서 저장 안 함, 불러온 저장 상태 기준)
 function updateCourseDownloadBtn() {
   const btn = document.getElementById('courseDownloadBtn');
   if (!btn) return;
   const total = Object.keys(courseSettings).reduce((s, k) => s + (courseData[k] || []).length, 0);
-  btn.disabled = total === 0;
-  btn.style.opacity = total > 0 ? '' : '.45';
-  btn.style.cursor = total > 0 ? '' : 'not-allowed';
+  // 저장(임시저장)된 추천 과정이 1건 이상일 때만 활성 — 매핑만 해두고 저장 전이면 DB에 없으므로 비활성
+  const saved = courseSavedTotal === null ? (hasDraftSaved ? total : 0) : courseSavedTotal;
+  btn.disabled = saved === 0;
+  btn.style.opacity = saved > 0 ? '' : '.45';
+  btn.style.cursor = saved > 0 ? '' : 'not-allowed';
 }
 
 function toggleTreeNode(headerEl) {
@@ -4101,6 +4104,8 @@ function saveDraft() {
     return;
   }
   hasDraftSaved = true;
+  courseSavedTotal = Object.keys(courseSettings).reduce((s, k) => s + (courseData[k] || []).length, 0);
+  updateCourseDownloadBtn();
   const msg = document.getElementById('draftSavedMsg');
   msg.classList.add('show');
   setTimeout(() => msg.classList.remove('show'), 2500);
@@ -4670,6 +4675,7 @@ function adminSaveAssessAndGo() {
   }
   // 임시저장된 진단은 status=before여도 저장 이력이 있으므로 저장 상태를 복원
   if (params.get('draft') === '1') { hasDraftSaved = true; renderStep1(); }
+  updateCourseDownloadBtn();
   // 수정 진입 시 마지막 단계(검토)로 이동
   if (params.get('step') === '8') { maxReachedStep = 8; goToStep(8); }
 })();
