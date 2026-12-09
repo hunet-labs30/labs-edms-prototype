@@ -2669,7 +2669,7 @@ function renderPreDiagList() {
   const pageRows = rows;
 
   document.getElementById('preDiagCount').innerHTML = `총 <b>${rows.length}</b>건 <span style="color:#aaa;">· 종료일 최신순</span>`;
-  list.innerHTML = rows.length ? '' : '<div style="padding:32px 0;text-align:center;font-size:12.5px;color:#aaa;">조건에 맞는 사전진단이 없습니다.</div>';
+  list.innerHTML = rows.length ? '' : '<div style="padding:32px 0;text-align:center;font-size:12.5px;color:#aaa;">현재 조회된 데이터가 없습니다.</div>';
   pageRows.forEach(p => {
     const q = QUESTIONNAIRES.find(x => x.id === p.qid);
     const card = document.createElement('div');
