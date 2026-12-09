@@ -1322,6 +1322,7 @@ body {
                   <th class="form-th">결과 리포트 <span style="font-size:10px;font-weight:700;color:#fff;background:var(--primary);padding:2px 7px;border-radius:8px;margin-left:4px;">휴넷 임직원 전용</span></th>
                   <td class="form-td">
                     <select class="form-input" id="reportSelect" style="width:280px;" onchange="this.dataset.manual='1';"></select>
+                    <span id="reportFixedText" style="display:none;font-size:13px;color:#333;"></span>
                     <div id="reportHint" style="margin-top:6px;font-size:11.5px;color:#8a94a6;line-height:1.6;"></div>
                   </td>
                 </tr>
@@ -2533,7 +2534,11 @@ function applyReportRow() {
   sel.value = names.includes(prev) ? prev : info.name;
   if (sel.dataset.auto !== info.name) { sel.dataset.manual = ''; sel.dataset.auto = info.name; }
   if (info.fixed || sel.dataset.manual !== '1') sel.value = info.name;
-  sel.disabled = info.fixed;
+  // 고정 리포트(사후진단 비교 리포트)는 선택 컨트롤 없이 리포트명만 노출
+  sel.style.display = info.fixed ? 'none' : '';
+  const fx = document.getElementById('reportFixedText');
+  fx.style.display = info.fixed ? '' : 'none';
+  fx.textContent = info.fixed ? info.name : '';
   document.getElementById('reportHint').textContent = info.hint;
 }
 
