@@ -475,7 +475,7 @@ function ppMerged(d){
  const rank={약점:0,보통:1,강점:2},cls=j=>j=='강점'?'s':j=='약점'?'w':'m',chip=j=>`<span class="jc ${cls(j)}">${j}</span>`;
  const tag=n=>n>0?'<span class="tag g">▲ 개선</span>':n<0?'<span class="tag r">▼ 하락</span>':'<span class="note">유지</span>';
  const jd=d.map(r=>({a:ujudge(r.pre,r.i),b:ujudge(r.post,r.i)}));
- const rows=d.map((r,k)=>{const x=jd[k],html=sl(r.i,[[r.pre,'var(--pre)','사전'],[r.post,'var(--pri)','사후']],`${f1(r.pre)} → <b>${f1(r.post)}</b> (${sdv(r.d)})`,1);
+ const rows=d.map((r,k)=>{const x=jd[k],html=sl(r.i,[[r.pre,'var(--pre)'],[r.post,'var(--pri)']],`${f1(r.pre)} → <b>${f1(r.post)}</b> (${sdv(r.d)})`,1);
   return html.replace(/<\/div>$/,`<span class="pj-cell">${chip(x.a)}<i class="arr">→</i>${chip(x.b)}${tag(rank[x.b]-rank[x.a])}</span></div>`)}).join('');
  return `<div class="pp-merge">${rows}</div>`;
 }
